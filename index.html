@@ -1,674 +1,695 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="description" content="Русин Даниил — Data / Backend Engineer. C# .NET, Python, PostgreSQL.">
-    <meta name="theme-color" content="#0f172a" id="theme-color-meta">
-    <title>Русин Даниил | Data &amp; Backend Engineer</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Русин Даниил — Data / Backend Engineer. C# .NET, Python, PostgreSQL. ETL, внутренние сервисы и инструменты.">
+<meta name="theme-color" content="#070b18" id="theme-color">
+<title>Русин Даниил · Data / Backend Engineer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M16 44V20h7l9 12 9-12h7v24h-7V31l-9 12-9-12v13z' fill='%23818cf8'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg: #070b18;
+  --bg-2: #0b1224;
+  --text: #f1f5ff;
+  --text-2: #b6c2de;
+  --muted: #8492b2;
+  --accent: #818cf8;
+  --accent-2: #38bdf8;
+  --accent-3: #c084fc;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(255, 255, 255, 0.085);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-highlight: rgba(255, 255, 255, 0.28);
+  --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65);
+  --orb-1: rgba(99, 102, 241, 0.34);
+  --orb-2: rgba(56, 189, 248, 0.24);
+  --orb-3: rgba(192, 132, 252, 0.24);
+  --chip: rgba(129, 140, 248, 0.12);
+  --chip-border: rgba(129, 140, 248, 0.28);
+  --r-lg: 26px;
+  --r-md: 18px;
+  --r-sm: 12px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme="light"] {
+  --bg: #eef2ff;
+  --bg-2: #f8faff;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
+  --accent: #4f46e5;
+  --accent-2: #0284c7;
+  --accent-3: #9333ea;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --shadow: 0 22px 55px -22px rgba(30, 41, 59, 0.25);
+  --orb-1: rgba(99, 102, 241, 0.22);
+  --orb-2: rgba(56, 189, 248, 0.2);
+  --orb-3: rgba(192, 132, 252, 0.18);
+  --chip: rgba(79, 70, 229, 0.08);
+  --chip-border: rgba(79, 70, 229, 0.22);
+}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: clip;
+  transition: background-color .45s var(--ease), color .45s var(--ease);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent); color: #fff; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-    <style>
-        :root {
-            --color-bg: #0f172a;
-            --color-bg-secondary: #1e293b;
-            --color-bg-tertiary: #334155;
-            --color-bg-hover: #475569;
-            --color-text-primary: #f8fafc;
-            --color-text-secondary: #cbd5e1;
-            --color-text-muted: #94a3b8;
-            --color-accent: #6366f1;
-            --color-accent-hover: #818cf8;
-            --color-accent-glow: rgba(99, 102, 241, 0.4);
-            --color-border: #475569;
-            --color-success: #22c55e;
-            --color-shadow: rgba(0, 0, 0, 0.4);
+/* ============================================================
+   AMBIENT BACKGROUND
+   ============================================================ */
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(148,163,184,.055) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148,163,184,.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 10%, transparent 80%);
+}
+.orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .9; will-change: transform; }
+.orb.a { width: 46vw; height: 46vw; max-width: 620px; max-height: 620px; background: var(--orb-1); top: -14vw; left: -10vw; animation: drift1 22s ease-in-out infinite alternate; }
+.orb.b { width: 38vw; height: 38vw; max-width: 520px; max-height: 520px; background: var(--orb-2); top: 8vw; right: -10vw; animation: drift2 26s ease-in-out infinite alternate; }
+.orb.c { width: 34vw; height: 34vw; max-width: 460px; max-height: 460px; background: var(--orb-3); bottom: -12vw; left: 22vw; animation: drift3 30s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(9vw, 7vh) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(-8vw, 10vh) scale(1.08); } }
+@keyframes drift3 { to { transform: translate(6vw, -9vh) scale(1.15); } }
 
-            --font-size-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
-            --font-size-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
-            --font-size-base: clamp(0.95rem, 0.9rem + 0.25vw, 1rem);
-            --font-size-lg: clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
-            --font-size-xl: clamp(1.3rem, 1.2rem + 0.75vw, 1.5rem);
-            --font-size-2xl: clamp(1.5rem, 1.4rem + 1vw, 1.875rem);
-            --font-size-3xl: clamp(1.8rem, 1.6rem + 1.5vw, 2.25rem);
+/* ============================================================
+   GLASS SURFACES
+   ============================================================ */
+.glass {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+  overflow: hidden;
+  transition: transform .4s var(--ease), border-color .3s ease, box-shadow .4s var(--ease), background-color .45s ease;
+}
+.glass::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,.3), transparent 40%, transparent 65%, rgba(129,140,248,.25));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: .55;
+}
+[data-theme="light"] .glass::after { opacity: .9; }
 
-            --spacing-xxs: 0.25rem;
-            --spacing-xs: 0.5rem;
-            --spacing-sm: 0.75rem;
-            --spacing-md: 1rem;
-            --spacing-lg: clamp(1.25rem, 1rem + 1vw, 1.5rem);
-            --spacing-xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-            --spacing-2xl: clamp(2rem, 1.75rem + 1vw, 3rem);
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap { width: min(100% - 32px, 940px); margin-inline: auto; padding: 22px 0 56px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 22px; min-width: 0;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: .92rem; letter-spacing: .01em;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.brand-dot {
+  width: 10px; height: 10px; flex: none; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 0 4px var(--chip), 0 0 18px var(--accent);
+  animation: pulse 2.8s ease-in-out infinite;
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px var(--chip), 0 0 26px var(--accent); } }
+.controls { display: flex; gap: 8px; flex: none; }
+.icon-btn {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 13px; cursor: pointer; font-size: 1.05rem;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: transform .25s var(--ease), border-color .25s, background-color .25s;
+}
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--glass-strong); }
+.icon-btn:active { transform: scale(.94); }
 
-            --transition-fast: 150ms ease;
-            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+.stack { display: grid; gap: 20px; }
+.pad { padding: clamp(22px, 4vw, 38px); }
 
-            --shadow-lg: 0 10px 15px -3px var(--color-shadow);
-            --shadow-xl: 0 25px 50px -12px var(--color-shadow);
-            --glow: 0 0 20px var(--color-accent-glow);
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero { padding: clamp(24px, 4.5vw, 44px); }
+.hero-grid {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 38px); align-items: center; min-width: 0;
+}
+.avatar-wrap { position: relative; width: clamp(104px, 15vw, 152px); flex: none; cursor: pointer; }
+.avatar-ring {
+  position: absolute; inset: -6px; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+  filter: blur(12px); opacity: .55; animation: spin 14s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.avatar {
+  position: relative; width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: 50%; border: 3px solid var(--glass-highlight);
+  box-shadow: 0 14px 36px -10px rgba(0,0,0,.5);
+  transition: transform .45s var(--ease);
+}
+.avatar-wrap:hover .avatar { transform: scale(1.045); }
+.status {
+  position: absolute; right: 4px; bottom: 6px; width: 18px; height: 18px;
+  border-radius: 50%; background: #22c55e; border: 3px solid var(--bg-2);
+  box-shadow: 0 0 14px #22c55e;
+}
+.hero-info { min-width: 0; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .73rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--accent); background: var(--chip); border: 1px solid var(--chip-border);
+  padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+  max-width: 100%;
+}
+h1 {
+  font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 800; line-height: 1.12;
+  letter-spacing: -.035em; overflow-wrap: anywhere;
+  background: linear-gradient(120deg, var(--text) 20%, var(--accent) 65%, var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.role {
+  font-size: clamp(.95rem, 2.2vw, 1.12rem); font-weight: 600; color: var(--accent-2);
+  margin-top: 6px; letter-spacing: .01em;
+}
+.bio { color: var(--text-2); margin-top: 12px; font-size: .96rem; max-width: 62ch; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: .79rem; font-weight: 500;
+  color: var(--text-2); background: var(--glass); border: 1px solid var(--glass-border);
+  padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(10px);
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 44px; padding: 10px 18px; border-radius: 14px;
+  font-size: .88rem; font-weight: 600; cursor: pointer; border: 1px solid transparent;
+  transition: transform .28s var(--ease), box-shadow .28s, background-color .28s, border-color .28s;
+  max-width: 100%; text-align: center;
+}
+.btn:hover { transform: translateY(-3px); }
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  background: linear-gradient(125deg, var(--accent), #6366f1 55%, var(--accent-3));
+  color: #fff; box-shadow: 0 12px 28px -10px var(--accent);
+}
+.btn-primary:hover { box-shadow: 0 16px 34px -8px var(--accent), 0 0 24px var(--chip); }
+.btn-glass {
+  background: var(--glass-strong); border-color: var(--glass-border);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.btn-glass:hover { border-color: var(--accent); }
+.btn.copied { background: #22c55e !important; color: #fff !important; border-color: #22c55e !important; }
 
-            --radius-md: 0.75rem;
-            --radius-lg: 1rem;
-            --radius-xl: 1.5rem;
-            --radius-full: 9999px;
+/* ============================================================
+   SECTION HEADERS
+   ============================================================ */
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+.sec-title { font-size: clamp(1.15rem, 2.6vw, 1.4rem); font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+.sec-title::before { content: ''; width: 4px; height: 20px; border-radius: 99px; background: linear-gradient(var(--accent), var(--accent-2)); flex: none; }
+.sec-sub { font-size: .8rem; color: var(--muted); }
 
-            --container-max: 520px;
-        }
+/* ============================================================
+   METRICS BENTO
+   ============================================================ */
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.metric { padding: 20px 18px; border-radius: var(--r-md); }
+.metric:hover { transform: translateY(-5px); border-color: var(--chip-border); }
+.metric .val {
+  font-size: clamp(1.5rem, 3.4vw, 2.15rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.metric .lab { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; line-height: 1.4; }
+.metric .bar { height: 3px; border-radius: 99px; background: var(--glass-border); margin-top: 14px; overflow: hidden; }
+.metric .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 1.1s var(--ease) .2s; }
+.visible .metric .bar i { width: var(--w, 70%); }
 
-        [data-theme="light"] {
-            --color-bg: #f8fafc;
-            --color-bg-secondary: #ffffff;
-            --color-bg-tertiary: #f1f5f9;
-            --color-bg-hover: #e2e8f0;
-            --color-text-primary: #0f172a;
-            --color-text-secondary: #334155;
-            --color-text-muted: #64748b;
-            --color-border: #cbd5e1;
-            --color-shadow: rgba(0, 0, 0, 0.08);
-            --color-accent-glow: rgba(99, 102, 241, 0.2);
-        }
+/* ============================================================
+   SKILLS
+   ============================================================ */
+.skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.skill-col { min-width: 0; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--r-md); padding: 18px; }
+.skill-col h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag {
+  font-size: .77rem; font-weight: 500; padding: 5px 11px; border-radius: 10px;
+  background: var(--glass-strong); border: 1px solid var(--glass-border);
+  transition: transform .22s var(--ease), background-color .22s, border-color .22s, color .22s;
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.tag:hover { transform: translateY(-2px); background: var(--accent); border-color: var(--accent); color: #fff; }
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--color-bg);
-            color: var(--color-text-primary);
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: var(--spacing-lg);
-            background-image: radial-gradient(ellipse at top, rgba(99, 102, 241, 0.08) 0%, transparent 50%);
-            background-attachment: fixed;
-            transition: background-color var(--transition-base), color var(--transition-base);
-        }
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline { display: grid; gap: 14px; position: relative; }
+.tl-item {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+  padding: 20px 22px; border-radius: var(--r-md);
+  background: var(--glass); border: 1px solid var(--glass-border);
+  transition: transform .35s var(--ease), border-color .3s;
+  min-width: 0;
+}
+.tl-item:hover { transform: translateX(4px); border-color: var(--chip-border); }
+.tl-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; min-width: 0; }
+.tl-role { font-weight: 700; font-size: .98rem; overflow-wrap: anywhere; }
+.tl-date { font-size: .76rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.tl-org { font-size: .82rem; color: var(--muted); }
+.tl-list { list-style: none; display: grid; gap: 6px; margin-top: 8px; }
+.tl-list li { position: relative; padding-left: 18px; font-size: .87rem; color: var(--text-2); overflow-wrap: anywhere; }
+.tl-list li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.tl-stack { font-size: .75rem; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--glass-border); overflow-wrap: anywhere; }
 
-        .controls-bar {
-            position: fixed; top: var(--spacing-md); right: var(--spacing-md);
-            display: flex; gap: var(--spacing-xs); z-index: 100;
-            background: var(--color-bg-secondary); padding: var(--spacing-xxs);
-            border-radius: var(--radius-full); border: 1px solid var(--color-border);
-            box-shadow: 0 4px 6px -1px var(--color-shadow); backdrop-filter: blur(8px);
-        }
-        .control-btn {
-            width: 40px; height: 40px; border-radius: var(--radius-full);
-            border: none; background: transparent; color: var(--color-text-secondary);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            font-size: 1.1rem; transition: all var(--transition-fast); position: relative;
-        }
-        .control-btn:hover { background: var(--color-bg-tertiary); color: var(--color-accent); transform: scale(1.05); }
-        .control-btn .tooltip {
-            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-8px);
-            background: var(--color-bg-tertiary); color: var(--color-text-primary);
-            padding: var(--spacing-xxs) var(--spacing-sm); border-radius: var(--radius-md);
-            font-size: var(--font-size-xs); white-space: nowrap; opacity: 0; pointer-events: none;
-            transition: opacity var(--transition-fast), transform var(--transition-fast);
-            border: 1px solid var(--color-border); z-index: 10;
-        }
-        .control-btn:hover .tooltip { opacity: 1; transform: translateX(-50%) translateY(-12px); }
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.proj {
+  display: flex; flex-direction: column; gap: 8px; padding: 20px;
+  border-radius: var(--r-md); min-width: 0;
+  transition: transform .35s var(--ease), border-color .3s, box-shadow .35s;
+}
+.proj:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 18px 40px -16px var(--accent); }
+.proj-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.proj-name { font-weight: 700; font-size: .98rem; overflow-wrap: anywhere; }
+.proj-arrow { font-size: 1.05rem; color: var(--accent); flex: none; transition: transform .3s var(--ease); }
+.proj:hover .proj-arrow { transform: translate(3px, -3px); }
+.proj-desc { font-size: .84rem; color: var(--text-2); flex: 1; overflow-wrap: anywhere; }
+.proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.proj-tag { font-size: .7rem; padding: 3px 9px; border-radius: 8px; color: var(--accent); background: var(--chip); border: 1px solid var(--chip-border); }
 
-        .card {
-            background: var(--color-bg-secondary); width: 100%; max-width: var(--container-max);
-            border-radius: var(--radius-xl); box-shadow: var(--shadow-xl), var(--glow);
-            overflow: hidden; position: relative; border: 1px solid var(--color-border);
-            animation: cardEntrance var(--transition-slow) forwards; opacity: 0; transform: translateY(20px);
-            transition: background-color var(--transition-base), border-color var(--transition-base);
-        }
-        @keyframes cardEntrance { to { opacity: 1; transform: translateY(0); } }
-        .card::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-            background: linear-gradient(90deg, var(--color-accent), #a855f7, #06b6d4); opacity: 0.8;
-        }
+/* ============================================================
+   CONTACTS & FOOTER
+   ============================================================ */
+.contacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.contact {
+  display: flex; align-items: center; gap: 12px; padding: 16px 18px;
+  border-radius: var(--r-md); background: var(--glass); border: 1px solid var(--glass-border);
+  min-width: 0; cursor: pointer; text-align: left;
+  transition: transform .3s var(--ease), border-color .3s;
+}
+.contact:hover { transform: translateY(-3px); border-color: var(--accent); }
+.contact-ico {
+  width: 38px; height: 38px; flex: none; display: grid; place-items: center;
+  border-radius: 12px; background: var(--chip); font-size: 1.1rem;
+}
+.contact-txt { min-width: 0; }
+.contact-lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.contact-val { font-size: .87rem; font-weight: 600; overflow-wrap: anywhere; }
+footer { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 26px; padding: 0 10px; }
 
-        .card-header { padding: var(--spacing-2xl) var(--spacing-xl) var(--spacing-xl); text-align: center; position: relative; }
-        .avatar-wrapper {
-            position: relative; width: clamp(120px, 25vw, 140px); height: clamp(120px, 25vw, 140px);
-            margin: 0 auto var(--spacing-lg); cursor: pointer;
-        }
-        .avatar {
-            width: 100%; height: 100%; border-radius: var(--radius-full); object-fit: cover;
-            border: 3px solid var(--color-accent); box-shadow: var(--shadow-lg);
-            transition: transform var(--transition-base), box-shadow var(--transition-base);
-            background: var(--color-bg-tertiary);
-        }
-        .avatar-wrapper:hover .avatar { transform: scale(1.05); box-shadow: var(--shadow-xl), var(--glow); }
-        .avatar-wrapper::after {
-            content: '🔍'; position: absolute; bottom: 8px; right: 8px; width: 32px; height: 32px;
-            background: var(--color-accent); border-radius: var(--radius-full);
-            display: flex; align-items: center; justify-content: center; font-size: 16px;
-            border: 2px solid var(--color-bg-secondary); opacity: 0; transform: scale(0.8);
-            transition: opacity var(--transition-fast), transform var(--transition-fast);
-        }
-        .avatar-wrapper:hover::after { opacity: 1; transform: scale(1); }
-        .avatar-status {
-            position: absolute; bottom: 8px; right: 8px; width: 16px; height: 16px;
-            background: var(--color-success); border: 3px solid var(--color-bg-secondary);
-            border-radius: var(--radius-full); animation: pulse 2s infinite; z-index: 1;
-        }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-        .name {
-            font-size: var(--font-size-3xl); font-weight: 700; margin-bottom: var(--spacing-xs);
-            letter-spacing: -0.025em;
-            background: linear-gradient(135deg, var(--color-text-primary), var(--color-accent));
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        .personal-info {
-            display: inline-flex; align-items: center; gap: var(--spacing-sm);
-            margin: var(--spacing-xs) auto var(--spacing-md); padding: 2px var(--spacing-sm);
-            background: var(--color-bg-tertiary); border-radius: var(--radius-full);
-            border: 1px solid var(--color-border); font-size: var(--font-size-xs);
-            color: var(--color-text-muted); max-width: fit-content;
-        }
-        .personal-info-item { display: flex; align-items: center; gap: 4px; }
-        .personal-info-item::after { content: '•'; color: var(--color-accent); margin-left: var(--spacing-sm); }
-        .personal-info-item:last-child::after { display: none; }
-        .title {
-            font-size: var(--font-size-sm); color: var(--color-accent); font-weight: 600;
-            text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--spacing-md);
-        }
-        .bio { font-size: var(--font-size-base); color: var(--color-text-secondary); max-width: 380px; margin: 0 auto; line-height: 1.7; }
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+.lightbox {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px;
+  background: rgba(4, 7, 18, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
+}
+.lightbox.open { opacity: 1; visibility: visible; }
+.lightbox img { max-width: min(92vw, 560px); max-height: 85vh; border-radius: 22px; border: 2px solid var(--glass-highlight); transform: scale(.9); transition: transform .4s var(--ease); }
+.lightbox.open img { transform: scale(1); }
+.lightbox-close {
+  position: fixed; top: 18px; right: 18px; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--glass-strong); border: 1px solid var(--glass-border); font-size: 1.4rem; cursor: pointer;
+  backdrop-filter: blur(12px);
+}
 
-        .section { padding: 0 var(--spacing-xl); border-top: 1px solid var(--color-border); transition: border-color var(--transition-base); }
-        .section-header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: var(--spacing-lg) 0; cursor: pointer; user-select: none;
-        }
-        .section-header:hover { opacity: 0.9; }
-        .section-title {
-            font-size: var(--font-size-lg); font-weight: 600;
-            display: flex; align-items: center; gap: var(--spacing-xs);
-        }
-        .section-title::before {
-            content: ''; width: 4px; height: 16px; background: var(--color-accent);
-            border-radius: var(--radius-md);
-        }
-        .toggle-icon { font-size: var(--font-size-lg); transition: transform var(--transition-base); color: var(--color-text-muted); }
-        .section-content { max-height: 0; overflow: hidden; transition: max-height var(--transition-slow), opacity var(--transition-base); opacity: 0; }
-        .section.expanded .section-content { max-height: 3000px; opacity: 1; padding-bottom: var(--spacing-xl); }
-        .section.expanded .toggle-icon { transform: rotate(180deg); }
+/* ============================================================
+   REVEAL ANIMATION
+   ============================================================ */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.reveal.visible { opacity: 1; transform: none; }
+.d1 { transition-delay: .06s; } .d2 { transition-delay: .12s; } .d3 { transition-delay: .18s; } .d4 { transition-delay: .24s; }
 
-        .skills-grid { display: flex; flex-direction: column; gap: var(--spacing-lg); }
-        .skill-category { margin-bottom: var(--spacing-md); }
-        .skill-category-title {
-            font-size: var(--font-size-sm); color: var(--color-text-muted);
-            margin-bottom: var(--spacing-xs); font-weight: 500;
-            text-transform: uppercase; letter-spacing: 0.05em;
-        }
-        .skills-row { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); }
-        .skill-tag {
-            background: var(--color-bg-tertiary); color: var(--color-text-secondary);
-            padding: var(--spacing-xxs) var(--spacing-sm); border-radius: var(--radius-md);
-            font-size: var(--font-size-xs); font-weight: 500; transition: all var(--transition-fast);
-            border: 1px solid transparent; cursor: default; white-space: nowrap;
-        }
-        .skill-tag:hover { background: var(--color-accent); color: white; border-color: var(--color-accent-hover); transform: translateY(-2px); }
-
-        .timeline { position: relative; padding-left: var(--spacing-lg); margin: var(--spacing-md) 0; }
-        .timeline::before {
-            content: ''; position: absolute; left: 3px; top: 8px; bottom: 8px;
-            width: 2px; background: var(--color-border);
-        }
-        .timeline-item { position: relative; padding-bottom: var(--spacing-xl); }
-        .timeline-item:last-child { padding-bottom: 0; }
-        .timeline-item::before {
-            content: ''; position: absolute; left: -29px; top: 6px; width: 10px; height: 10px;
-            border-radius: var(--radius-full); background: var(--color-accent);
-            border: 2px solid var(--color-bg-secondary);
-        }
-        .timeline-title { font-weight: 600; color: var(--color-text-primary); margin-bottom: 2px; font-size: var(--font-size-base); }
-        .timeline-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-bottom: var(--spacing-xs); }
-        .task-list { margin: var(--spacing-xs) 0 var(--spacing-sm); padding-left: var(--spacing-sm); list-style: none; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.6; }
-        .task-list li { position: relative; padding-left: var(--spacing-sm); margin-bottom: var(--spacing-xxs); }
-        .task-list li::before { content: '▹'; position: absolute; left: -14px; color: var(--color-accent); font-weight: bold; }
-        .task-list strong { color: var(--color-text-primary); font-weight: 600; }
-
-        .project-list { display: flex; flex-direction: column; gap: var(--spacing-sm); }
-        .project-link {
-            display: block; text-decoration: none; color: var(--color-text-primary);
-            background: var(--color-bg-tertiary); border: 1px solid var(--color-border);
-            border-radius: var(--radius-md); padding: var(--spacing-sm) var(--spacing-md);
-            transition: all var(--transition-fast);
-        }
-        .project-link:hover { border-color: var(--color-accent); transform: translateY(-2px); box-shadow: 0 4px 10px -2px var(--color-shadow); }
-        .project-name { font-weight: 600; font-size: var(--font-size-sm); color: var(--color-accent); }
-        .project-desc { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-top: 2px; }
-
-        .metrics-section {
-            padding: var(--spacing-xl); border-top: 1px solid var(--color-border);
-            background: var(--color-bg-tertiary); margin: 0 var(--spacing-xl);
-            border-radius: var(--radius-lg);
-        }
-        .metrics-title { font-size: var(--font-size-lg); font-weight: 600; margin-bottom: var(--spacing-lg); display: flex; align-items: center; gap: var(--spacing-xs); }
-        .metrics-title::before { content: ''; width: 4px; height: 16px; background: var(--color-accent); border-radius: var(--radius-md); }
-        .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-md); }
-        .metric-item {
-            text-align: center; padding: var(--spacing-sm); background: var(--color-bg-secondary);
-            border-radius: var(--radius-md); border: 1px solid var(--color-border);
-            transition: transform var(--transition-fast);
-        }
-        .metric-item:hover { transform: translateY(-2px); }
-        .metric-value { font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-accent); line-height: 1; margin-bottom: var(--spacing-xxs); }
-        .metric-label { font-size: var(--font-size-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-
-        .actions { padding: var(--spacing-xl); border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: var(--spacing-sm); }
-        .btn {
-            display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
-            width: 100%; padding: var(--spacing-sm) var(--spacing-lg); border-radius: var(--radius-md);
-            font-weight: 600; font-size: var(--font-size-sm); text-decoration: none;
-            cursor: pointer; transition: all var(--transition-base); border: none;
-            position: relative; overflow: hidden;
-            background: var(--color-bg-tertiary); color: var(--color-text-primary);
-        }
-        .btn::before {
-            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            transition: left var(--transition-slow);
-        }
-        .btn:hover::before { left: 100%; }
-        .btn-primary { background: linear-gradient(135deg, var(--color-accent), #7c3aed); color: white; box-shadow: 0 4px 6px -1px var(--color-shadow); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-xl), var(--glow); }
-        .btn-secondary { border: 1px solid var(--color-border); }
-        .btn-secondary:hover { background: var(--color-bg-hover); transform: translateY(-1px); }
-        .btn-copy.copied { background: var(--color-success) !important; border-color: var(--color-success) !important; color: white !important; }
-        .btn-icon { font-size: 1.1em; display: inline-flex; flex-shrink: 0; }
-
-        .lightbox {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(10px); z-index: 1000;
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; visibility: hidden; transition: opacity var(--transition-base), visibility var(--transition-base);
-            padding: var(--spacing-lg);
-        }
-        .lightbox.active { opacity: 1; visibility: visible; }
-        .lightbox-close {
-            position: absolute; top: var(--spacing-lg); right: var(--spacing-lg);
-            width: 48px; height: 48px; border-radius: var(--radius-full);
-            background: var(--color-bg-secondary); border: 2px solid var(--color-border);
-            color: var(--color-text-primary); font-size: 24px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: all var(--transition-fast); z-index: 1001;
-        }
-        .lightbox-close:hover { background: var(--color-accent); transform: rotate(90deg); }
-        .lightbox-img-wrapper { position: relative; max-width: 90vw; max-height: 90vh; transform: scale(0.8); transition: transform var(--transition-slow); }
-        .lightbox.active .lightbox-img-wrapper { transform: scale(1); }
-        .lightbox-img { max-width: 100%; max-height: 90vh; border-radius: var(--radius-lg); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); border: 4px solid var(--color-bg-secondary); object-fit: contain; }
-        .lightbox-caption {
-            position: absolute; bottom: -50px; left: 50%; transform: translateX(-50%);
-            color: var(--color-text-secondary); font-size: var(--font-size-sm);
-            text-align: center; white-space: nowrap; opacity: 0; transition: opacity var(--transition-base);
-        }
-        .lightbox.active .lightbox-caption { opacity: 1; transition-delay: 200ms; }
-
-        .fade-in { animation: fadeIn var(--transition-slow) forwards; opacity: 0; }
-        .fade-in.delay-1 { animation-delay: 100ms; }
-        .fade-in.delay-2 { animation-delay: 200ms; }
-        @keyframes fadeIn { to { opacity: 1; } }
-        .lang-transition { opacity: 0.4; transition: opacity var(--transition-fast); }
-
-        @media (min-width: 768px) { :root { --container-max: 560px; } }
-        @media (max-width: 480px) {
-            body { padding: var(--spacing-md); align-items: flex-start; padding-top: 70px; }
-            .card { max-width: 100%; border-radius: var(--radius-lg); }
-            .controls-bar { top: var(--spacing-sm); right: var(--spacing-sm); }
-            .card-header { padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-lg); }
-            .section, .actions { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); }
-            .metrics-section { margin: 0 var(--spacing-lg); padding: var(--spacing-lg); }
-            .personal-info { gap: 2px; font-size: 0.7rem; }
-            .lightbox { padding: var(--spacing-md); }
-        }
-        @media (max-width: 360px) {
-            .avatar-wrapper { width: 100px; height: 100px; }
-            .name { font-size: var(--font-size-2xl); }
-            .metrics-grid { grid-template-columns: 1fr; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-            .lightbox, .lightbox-img-wrapper { transition: none !important; }
-        }
-        @media print {
-            body { background: white; padding: 0; color: black; }
-            .card { box-shadow: none; border: 1px solid #ccc; max-width: 100%; }
-            .controls-bar, .btn, .section-header, .lightbox { display: none !important; }
-            .section-content { max-height: none !important; opacity: 1 !important; }
-        }
-    </style>
+/* ============================================================
+   RESPONSIVE — guarantees nothing overlaps or overflows
+   ============================================================ */
+@media (max-width: 760px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skills-grid { grid-template-columns: 1fr; }
+  .projects { grid-template-columns: 1fr; }
+  .contacts { grid-template-columns: 1fr; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .avatar-wrap { width: 112px; }
+}
+@media (max-width: 420px) {
+  .wrap { width: min(100% - 20px, 940px); padding-top: 14px; }
+  .pad, .hero { padding: 20px 18px; }
+  .btn { width: 100%; }
+  .metrics { gap: 10px; }
+  .metric { padding: 16px 14px; }
+  .tl-item { padding: 16px; }
+  .icon-btn { width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+@media print {
+  .bg, .controls, .lightbox, .btn { display: none !important; }
+  body { background: #fff; color: #000; }
+  .wrap { width: 100%; padding: 0; }
+  .glass { background: #fff; border: 1px solid #ccc; box-shadow: none; backdrop-filter: none; break-inside: avoid; }
+  .reveal { opacity: 1; transform: none; }
+  h1, .role, .metric .val { color: #1e293b; -webkit-text-fill-color: #1e293b; }
+  a[href]::after { content: ' (' attr(href) ')'; font-size: .7em; color: #555; }
+}
+</style>
 </head>
 <body>
 
-    <nav class="controls-bar" role="navigation" aria-label="Настройки">
-        <button class="control-btn" id="themeToggle" aria-label="Переключить темы">
-            <span>🌓</span><span class="tooltip" data-i18n="theme">Тема</span>
-        </button>
-        <button class="control-btn" id="langToggle" aria-label="Переключить язык">
-            <span>🌐</span><span class="tooltip" data-i18n="lang">Язык</span>
-        </button>
-    </nav>
+<div class="bg" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
 
-    <div class="lightbox" id="lightbox" role="dialog" aria-label="Увеличенное изображение" aria-modal="true">
-        <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
-        <div class="lightbox-img-wrapper">
-            <img src="Profile.jpg" alt="Русин Даниил" class="lightbox-img" id="lightboxImg">
-            <div class="lightbox-caption">Русин Даниил • Data &amp; Backend Engineer</div>
-        </div>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span><span>Даниил Русин · <span data-i18n="brandTag">Data / Backend</span></span></div>
+    <div class="controls">
+      <button class="icon-btn" id="themeBtn" aria-label="Тема" title="Тема">🌓</button>
+      <button class="icon-btn" id="langBtn" aria-label="Язык" title="Язык">🌐</button>
     </div>
+  </header>
 
-    <article class="card" role="region" aria-label="Визитная карточка Русин Даниил">
+  <main class="stack">
 
-        <header class="card-header fade-in">
-            <div class="avatar-wrapper" id="avatarWrapper" role="button" tabindex="0" aria-label="Нажмите для увеличения фото">
-                <img src="Profile.jpg" alt="Русин Даниил" loading="lazy" id="avatar">
-                <span class="avatar-status" title="Доступен"></span>
-            </div>
-            <h1 class="name">Русин Даниил</h1>
-            <div class="personal-info">
-                <span class="personal-info-item"><span>📍</span><span data-i18n="location">Новороссийск</span></span>
-                <span class="personal-info-item"><span>💼</span><span data-i18n="format">Удалённо / гибрид</span></span>
-            </div>
-            <p class="title" data-i18n="title">Data / Backend Engineer</p>
-            <p class="bio" data-i18n="bio">3,5 года разработки: ETL-пайплайны, PostgreSQL, внутренние сервисы и инструменты на C# .NET и Python.</p>
-        </header>
-
-        <section class="metrics-section fade-in delay-1">
-            <h3 class="metrics-title" data-i18n="metricsTitle">Ключевые метрики</h3>
-            <div class="metrics-grid">
-                <div class="metric-item">
-                    <div class="metric-value">3,5+</div>
-                    <div class="metric-label" data-i18n="metricYears">лет опыта</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-value">2</div>
-                    <div class="metric-label" data-i18n="metricRole">года в НИИЦ</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-value">−85%</div>
-                    <div class="metric-label" data-i18n="metricPrepare">время подготовки данных</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-value">100M+</div>
-                    <div class="metric-label" data-i18n="metricArchive">записей в веб-архиве</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section expanded" id="skills-section">
-            <div class="section-header" role="button" tabindex="0" aria-expanded="true">
-                <h2 class="section-title" data-i18n="skillsTitle">Технологии</h2>
-                <span class="toggle-icon">▼</span>
-            </div>
-            <div class="section-content">
-                <div class="skills-grid">
-                    <div class="skill-category">
-                        <div class="skill-category-title" data-i18n="data">Data / ETL</div>
-                        <div class="skills-row">
-                            <span class="skill-tag">Python</span>
-                            <span class="skill-tag">pandas</span>
-                            <span class="skill-tag">NumPy</span>
-                            <span class="skill-tag">ETL / ELT</span>
-                            <span class="skill-tag">Data Quality</span>
-                            <span class="skill-tag">Wikidata</span>
-                        </div>
-                    </div>
-                    <div class="skill-category">
-                        <div class="skill-category-title" data-i18n="backend">Backend &amp; БД</div>
-                        <div class="skills-row">
-                            <span class="skill-tag">C#</span>
-                            <span class="skill-tag">.NET Core</span>
-                            <span class="skill-tag">ASP.NET</span>
-                            <span class="skill-tag">Entity Framework</span>
-                            <span class="skill-tag">REST API</span>
-                            <span class="skill-tag">PostgreSQL</span>
-                            <span class="skill-tag">MS SQL</span>
-                        </div>
-                    </div>
-                    <div class="skill-category">
-                        <div class="skill-category-title" data-i18n="infra">Infra &amp; Tools</div>
-                        <div class="skills-row">
-                            <span class="skill-tag">Docker</span>
-                            <span class="skill-tag">Linux</span>
-                            <span class="skill-tag">Git</span>
-                            <span class="skill-tag">CI/CD</span>
-                            <span class="skill-tag">WPF / Blazor</span>
-                            <span class="skill-tag">JavaScript</span>
-                            <span class="skill-tag">VBA</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section expanded" id="experience-section">
-            <div class="section-header" role="button" tabindex="0" aria-expanded="true">
-                <h2 class="section-title" data-i18n="experienceTitle">Опыт</h2>
-                <span class="toggle-icon">▼</span>
-            </div>
-            <div class="section-content">
-                <div class="timeline">
-                    <div class="timeline-item fade-in delay-1">
-                        <div class="timeline-title" data-i18n="job1Title">ML-инженер / техник-программист (Data / ETL)</div>
-                        <div class="timeline-meta">2024 — н.в. (2 года) • ФГУП «18 ЦНИИ»</div>
-                        <ul class="task-list">
-                            <li data-i18n="job1a">Автономный парсинг и многоэтапная фильтрация Wikidata (Python, C#/Blazor)</li>
-                            <li data-i18n="job1b">ETL-пайплайны на Python вместо ручной подготовки данных в Excel (−85%)</li>
-                            <li data-i18n="job1c">Схема PostgreSQL для сырых данных, признаков и метаданных экспериментов</li>
-                            <li data-i18n="job1d">Отчёты Data Quality: 12 часов → 1 час; обработка массивов +65%</li>
-                        </ul>
-                    </div>
-                    <div class="timeline-item fade-in delay-2">
-                        <div class="timeline-title" data-i18n="job2Title">Fullstack-разработчик (.NET Core + JavaScript)</div>
-                        <div class="timeline-meta">2023 — 2024 (1 год 1 мес.) • МНИТИ</div>
-                        <ul class="task-list">
-                            <li data-i18n="job2a">Веб-архив на 100+ млн записей</li>
-                            <li data-i18n="job2b">Оптимизация SQL и индексов PostgreSQL → отклик −40%</li>
-                            <li data-i18n="job2c">50+ устранённых production-багов, unit-тесты, code review</li>
-                        </ul>
-                    </div>
-                    <div class="timeline-item fade-in delay-3">
-                        <div class="timeline-title" data-i18n="job3Title">Fullstack-разработчик (стажёр)</div>
-                        <div class="timeline-meta">2022 (6 мес.) • МНИТИ</div>
-                        <ul class="task-list">
-                            <li data-i18n="job3a">Backend .NET Core, frontend JavaScript, PostgreSQL, REST API</li>
-                        </ul>
-                    </div>
-                    <div class="timeline-item fade-in delay-4">
-                        <div class="timeline-title" data-i18n="eduTitle">Обучение</div>
-                        <div class="timeline-meta">2018 — 2022 • Курский государственный политехнический колледж</div>
-                        <ul class="task-list">
-                            <li data-i18n="edu1">Программирование в компьютерных системах</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="projects-section">
-            <div class="section-header" role="button" tabindex="0" aria-expanded="false">
-                <h2 class="section-title" data-i18n="projectsTitle">Пет-проекты на GitHub</h2>
-                <span class="toggle-icon">▼</span>
-            </div>
-            <div class="section-content">
-                <div class="project-list">
-                    <a class="project-link" href="https://github.com/Ai-vey/HandControl" target="_blank" rel="noopener">
-                        <div class="project-name">HandControl</div>
-                        <div class="project-desc" data-i18n="p1">.NET 10 WPF ↔ Python/MediaPipe через WebSocket, One Euro, профили, kill-switch</div>
-                    </a>
-                    <a class="project-link" href="https://github.com/Ai-vey/TrayMon" target="_blank" rel="noopener">
-                        <div class="project-name">TrayMon</div>
-                        <div class="project-desc" data-i18n="p2">Win32 P/Invoke, датчики Ryzen, реальный FPS через PresentMon (ETW)</div>
-                    </a>
-                    <a class="project-link" href="https://github.com/Ai-vey/TelegramOpenCodeBridge" target="_blank" rel="noopener">
-                        <div class="project-name">TelegramOpenCodeBridge</div>
-                        <div class="project-desc" data-i18n="p3">Мост Telegram ↔ локальный OpenCode API на стандартной библиотеке Python</div>
-                    </a>
-                    <a class="project-link" href="https://github.com/Ai-vey/VacancyAggregator" target="_blank" rel="noopener">
-                        <div class="project-name">VacancyAggregator</div>
-                        <div class="project-desc" data-i18n="p4">Агрегатор вакансий: 4 источника, дедупликация, фильтры, Telegram</div>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <div class="actions">
-            <a href="https://t.me/AiveyYay" class="btn btn-primary" target="_blank" rel="noopener">
-                <span class="btn-icon">✈️</span><span data-i18n="btnTelegram">Telegram</span>
-            </a>
-            <button class="btn btn-secondary btn-copy" onclick="copyToClipboard('danil_rusin@bk.ru', this)">
-                <span class="btn-icon">✉️</span><span>danil_rusin@bk.ru</span>
-            </button>
-            <button class="btn btn-secondary btn-copy" onclick="copyToClipboard('+79045227843', this)">
-                <span class="btn-icon">📱</span><span>+7 (904) 522-78-43</span>
-            </button>
-            <a href="https://github.com/Ai-vey" class="btn btn-secondary" target="_blank" rel="noopener">
-                <span class="btn-icon">🐙</span><span>GitHub</span>
-            </a>
-            <button class="btn btn-secondary" onclick="window.print()">
-                <span class="btn-icon">📄</span><span data-i18n="btnPDF">PDF</span>
-            </button>
+    <!-- HERO -->
+    <section class="glass hero reveal visible">
+      <div class="hero-grid">
+        <div class="avatar-wrap" id="avatarBtn" role="button" tabindex="0" aria-label="Увеличить фото">
+          <div class="avatar-ring"></div>
+          <img class="avatar" src="Profile.jpg" alt="Русин Даниил">
+          <span class="status" title="Открыт к предложениям"></span>
         </div>
-    </article>
+        <div class="hero-info">
+          <div class="kicker"><span>✦</span> <span data-i18n="kicker">Открыт к удалённым и гибридным проектам</span></div>
+          <h1>Русин Даниил</h1>
+          <div class="role" data-i18n="role">Data / Backend Engineer</div>
+          <p class="bio" data-i18n="bio">3,5 года разработки: ETL-пайплайны, PostgreSQL, внутренние сервисы и инструменты на C# .NET и Python. Последние 2 года — инфраструктура данных для NLP/Entity Linking в НИИЦ.</p>
+          <div class="meta-row">
+            <span class="meta-chip">📍 <span data-i18n="loc">Новороссийск</span></span>
+            <span class="meta-chip">💼 <span data-i18n="format">Удалённо / гибрид</span></span>
+            <span class="meta-chip">💰 <span data-i18n="salary">от 150 000 ₽</span></span>
+            <span class="meta-chip">🛂 <span data-i18n="extra">Самозанятость · медкнижка · права B</span></span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://t.me/AiveyYay" target="_blank" rel="noopener">✈️ <span data-i18n="tg">Написать в Telegram</span></a>
+            <a class="btn btn-glass" href="https://github.com/Ai-vey" target="_blank" rel="noopener">🐙 GitHub</a>
+            <button class="btn btn-glass btn-copy" data-copy="danil_rusin@bk.ru">✉️ danil_rusin@bk.ru</button>
+            <button class="btn btn-glass btn-copy" data-copy="+79045227843">📱 +7 (904) 522-78-43</button>
+            <button class="btn btn-glass" id="printBtn">📄 <span data-i18n="pdf">PDF</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <script>
-        const i18n = {
-            ru: {
-                theme: 'Тема', lang: 'Язык', location: 'Новороссийск', format: 'Удалённо / гибрид',
-                title: 'Data / Backend Engineer',
-                bio: '3,5 года разработки: ETL-пайплайны, PostgreSQL, внутренние сервисы и инструменты на C# .NET и Python.',
-                metricsTitle: 'Ключевые метрики', metricYears: 'лет опыта', metricRole: 'года в НИИЦ',
-                metricPrepare: 'время подготовки данных', metricArchive: 'записей в веб-архиве',
-                skillsTitle: 'Технологии', data: 'Data / ETL', backend: 'Backend & БД', infra: 'Infra & Tools',
-                experienceTitle: 'Опыт',
-                job1Title: 'ML-инженер / техник-программист (Data / ETL)',
-                job1a: 'Автономный парсинг и многоэтапная фильтрация Wikidata (Python, C#/Blazor)',
-                job1b: 'ETL-пайплайны на Python вместо ручной подготовки данных в Excel (−85%)',
-                job1c: 'Схема PostgreSQL для сырых данных, признаков и метаданных экспериментов',
-                job1d: 'Отчёты Data Quality: 12 часов → 1 час; обработка массивов +65%',
-                job2Title: 'Fullstack-разработчик (.NET Core + JavaScript)',
-                job2a: 'Веб-архив на 100+ млн записей',
-                job2b: 'Оптимизация SQL и индексов PostgreSQL → отклик −40%',
-                job2c: '50+ устранённых production-багов, unit-тесты, code review',
-                job3Title: 'Fullstack-разработчик (стажёр)',
-                job3a: 'Backend .NET Core, frontend JavaScript, PostgreSQL, REST API',
-                eduTitle: 'Обучение', edu1: 'Программирование в компьютерных системах',
-                projectsTitle: 'Пет-проекты на GitHub',
-                p1: '.NET 10 WPF ↔ Python/MediaPipe через WebSocket, One Euro, профили, kill-switch',
-                p2: 'Win32 P/Invoke, датчики Ryzen, реальный FPS через PresentMon (ETW)',
-                p3: 'Мост Telegram ↔ локальный OpenCode API на стандартной библиотеке Python',
-                p4: 'Агрегатор вакансий: 4 источника, дедупликация, фильтры, Telegram',
-                btnTelegram: 'Telegram', btnPDF: 'PDF', copied: '✓ Скопировано'
-            },
-            en: {
-                theme: 'Theme', lang: 'Language', location: 'Novorossiysk', format: 'Remote / hybrid',
-                title: 'Data / Backend Engineer',
-                bio: '3.5+ years: ETL pipelines, PostgreSQL, internal services and tools in C# .NET and Python.',
-                metricsTitle: 'Key metrics', metricYears: 'years of experience', metricRole: 'years at NIIC',
-                metricPrepare: 'data prep time cut', metricArchive: 'records in web archive',
-                skillsTitle: 'Technologies', data: 'Data / ETL', backend: 'Backend & Databases', infra: 'Infra & Tools',
-                experienceTitle: 'Experience',
-                job1Title: 'ML Engineer / Programmer (Data / ETL)',
-                job1a: 'Autonomous Wikidata parsing and multi-stage filtering (Python, C#/Blazor)',
-                job1b: 'Python ETL pipelines replacing manual Excel prep (−85%)',
-                job1c: 'PostgreSQL schema for raw data, features and experiment metadata',
-                job1d: 'Data Quality reports: 12 hours → 1 hour; array processing +65%',
-                job2Title: 'Fullstack Developer (.NET Core + JavaScript)',
-                job2a: 'Web archive with 100M+ records',
-                job2b: 'PostgreSQL query and index optimization → ~40% faster endpoints',
-                job2c: '50+ production bugs fixed, unit testing, code review',
-                job3Title: 'Fullstack Developer (intern)',
-                job3a: '.NET Core backend, JavaScript frontend, PostgreSQL, REST API',
-                eduTitle: 'Education', edu1: 'Computer Systems Programming',
-                projectsTitle: 'Pet projects on GitHub',
-                p1: '.NET 10 WPF ↔ Python/MediaPipe over WebSocket, One Euro, profiles, kill-switch',
-                p2: 'Win32 P/Invoke, Ryzen sensors, real FPS via PresentMon (ETW)',
-                p3: 'Telegram ↔ local OpenCode API bridge using Python stdlib only',
-                p4: 'Vacancy aggregator: 4 sources, deduplication, filters, Telegram',
-                btnTelegram: 'Telegram', btnPDF: 'PDF', copied: '✓ Copied'
-            }
-        };
+    <!-- METRICS -->
+    <section class="reveal">
+      <div class="sec-head"><h2 class="sec-title" data-i18n="metricsTitle">Ключевые метрики</h2><span class="sec-sub" data-i18n="metricsSub">результаты в цифрах</span></div>
+      <div class="metrics">
+        <div class="glass metric d1"><div class="val">3,5+</div><div class="lab" data-i18n="m1">лет опыта</div><div class="bar"><i style="--w:78%"></i></div></div>
+        <div class="glass metric d2"><div class="val">−85%</div><div class="lab" data-i18n="m2">время подготовки данных</div><div class="bar"><i style="--w:85%"></i></div></div>
+        <div class="glass metric d3"><div class="val">12 ч → 1 ч</div><div class="lab" data-i18n="m3">формирование отчётов</div><div class="bar"><i style="--w:92%"></i></div></div>
+        <div class="glass metric d4"><div class="val">100M+</div><div class="lab" data-i18n="m4">записей в веб-архиве</div><div class="bar"><i style="--w:96%"></i></div></div>
+      </div>
+    </section>
 
-        let currentLang = 'ru';
+    <!-- SKILLS -->
+    <section class="glass pad reveal">
+      <div class="sec-head"><h2 class="sec-title" data-i18n="skillsTitle">Технологии</h2><span class="sec-sub" data-i18n="skillsSub">подтверждённый стек</span></div>
+      <div class="skills-grid">
+        <div class="skill-col">
+          <h3 data-i18n="s1">Data / ETL</h3>
+          <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">NumPy</span><span class="tag">ETL / ELT</span><span class="tag">Data Quality</span><span class="tag">Wikidata</span><span class="tag">NLP-датасеты</span></div>
+        </div>
+        <div class="skill-col">
+          <h3 data-i18n="s2">Backend &amp; БД</h3>
+          <div class="tags"><span class="tag">C#</span><span class="tag">.NET Core</span><span class="tag">ASP.NET</span><span class="tag">Entity Framework</span><span class="tag">REST API</span><span class="tag">PostgreSQL</span><span class="tag">MS SQL</span></div>
+        </div>
+        <div class="skill-col">
+          <h3 data-i18n="s3">Infra &amp; Tools</h3>
+          <div class="tags"><span class="tag">Docker</span><span class="tag">Linux</span><span class="tag">Git</span><span class="tag">CI/CD</span><span class="tag">WPF / Blazor</span><span class="tag">JavaScript</span><span class="tag">VBA</span></div>
+        </div>
+      </div>
+    </section>
 
-        const themeToggle = document.getElementById('themeToggle');
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.getElementById('theme-color-meta').content = savedTheme === 'light' ? '#f8fafc' : '#0f172a';
-        themeToggle.addEventListener('click', () => {
-            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            document.getElementById('theme-color-meta').content = next === 'light' ? '#f8fafc' : '#0f172a';
-            localStorage.setItem('theme', next);
-        });
+    <!-- EXPERIENCE -->
+    <section class="glass pad reveal">
+      <div class="sec-head"><h2 class="sec-title" data-i18n="expTitle">Опыт работы</h2><span class="sec-sub">3 года 6 месяцев</span></div>
+      <div class="timeline">
+        <article class="tl-item">
+          <div class="tl-top"><span class="tl-role" data-i18n="j1Role">ML-инженер / техник-программист (Data / ETL)</span><span class="tl-date" data-i18n="j1Date">Дек. 2024 — н.в. · 2 года</span></div>
+          <div class="tl-org">НИИЦ ФГУП «18 ЦНИИ», Курск</div>
+          <ul class="tl-list">
+            <li data-i18n="j1a">Автономный парсинг и многоэтапная фильтрация Wikidata (Python, C#/Blazor) для NLP / Entity Linking</li>
+            <li data-i18n="j1b">ETL-пайплайны на Python вместо ручной подготовки в Excel: −85% времени подготовки, +65% обработки массивов</li>
+            <li data-i18n="j1c">Схема PostgreSQL для сырых данных, признаков и метаданных ML-экспериментов</li>
+            <li data-i18n="j1d">Автоматизация отчётов Data Quality: 12 часов → 1 час (&gt;90%)</li>
+          </ul>
+          <div class="tl-stack">Python · PostgreSQL · MS SQL · C# · C++ · Blazor · WPF · Pandas · NumPy · Git</div>
+        </article>
+        <article class="tl-item">
+          <div class="tl-top"><span class="tl-role" data-i18n="j2Role">Fullstack-разработчик (.NET Core + JavaScript)</span><span class="tl-date" data-i18n="j2Date">Дек. 2023 — дек. 2024 · 1 год 1 мес.</span></div>
+          <div class="tl-org">МНИТИ — информационные технологии, системная интеграция</div>
+          <ul class="tl-list">
+            <li data-i18n="j2a">Разработка и поддержка веб-архива на 100+ млн записей</li>
+            <li data-i18n="j2b">Оптимизация SQL-запросов и индексов PostgreSQL → отклик ключевых эндпоинтов −40%</li>
+            <li data-i18n="j2c">50+ устранённых production-багов, внедрение unit-тестирования, code review</li>
+          </ul>
+          <div class="tl-stack">C# · .NET Core · JavaScript · PostgreSQL · REST API · Git</div>
+        </article>
+        <article class="tl-item">
+          <div class="tl-top"><span class="tl-role" data-i18n="j3Role">Fullstack-разработчик (стажёр)</span><span class="tl-date" data-i18n="j3Date">Июль — дек. 2022 · 6 мес.</span></div>
+          <div class="tl-org">МНИТИ</div>
+          <ul class="tl-list">
+            <li data-i18n="j3a">Участие в разработке веб-архива: backend .NET Core, frontend JavaScript, PostgreSQL, REST API</li>
+          </ul>
+          <div class="tl-stack">.NET Core · JavaScript · PostgreSQL · REST API · Git</div>
+        </article>
+        <article class="tl-item">
+          <div class="tl-top"><span class="tl-role" data-i18n="eduRole">Образование</span><span class="tl-date">2018 — 2022</span></div>
+          <div class="tl-org" data-i18n="eduOrg">Курский государственный политехнический колледж</div>
+          <ul class="tl-list"><li data-i18n="edu1">Программирование в компьютерных системах (информатика и вычислительная техника)</li></ul>
+        </article>
+      </div>
+    </section>
 
-        const langToggle = document.getElementById('langToggle');
-        langToggle.addEventListener('click', () => {
-            currentLang = currentLang === 'ru' ? 'en' : 'ru';
-            updateLanguage();
-        });
+    <!-- PROJECTS -->
+    <section class="reveal">
+      <div class="sec-head"><h2 class="sec-title" data-i18n="projTitle">Пет-проекты</h2><a class="sec-sub" href="https://github.com/Ai-vey" target="_blank" rel="noopener">github.com/Ai-vey ↗</a></div>
+      <div class="projects">
+        <a class="glass proj" href="https://github.com/Ai-vey/HandControl" target="_blank" rel="noopener">
+          <div class="proj-top"><span class="proj-name">HandControl</span><span class="proj-arrow">↗</span></div>
+          <div class="proj-desc" data-i18n="p1">Управление Windows жестами: .NET 10 WPF ↔ Python/MediaPipe через WebSocket, One Euro Filter, гистерезис по времени, профили, kill-switch.</div>
+          <div class="proj-tags"><span class="proj-tag">C# .NET 10</span><span class="proj-tag">Python</span><span class="proj-tag">WebSocket</span></div>
+        </a>
+        <a class="glass proj" href="https://github.com/Ai-vey/TrayMon" target="_blank" rel="noopener">
+          <div class="proj-top"><span class="proj-name">TrayMon</span><span class="proj-arrow">↗</span></div>
+          <div class="proj-desc" data-i18n="p2">Трей-оверлей мониторинга: Win32 P/Invoke, обход проблемы датчиков Ryzen, реальный FPS через PresentMon (ETW).</div>
+          <div class="proj-tags"><span class="proj-tag">WPF</span><span class="proj-tag">Win32</span><span class="proj-tag">ETW</span></div>
+        </a>
+        <a class="glass proj" href="https://github.com/Ai-vey/TelegramOpenCodeBridge" target="_blank" rel="noopener">
+          <div class="proj-top"><span class="proj-name">TelegramOpenCodeBridge</span><span class="proj-arrow">↗</span></div>
+          <div class="proj-desc" data-i18n="p3">Мост Telegram ↔ локальный OpenCode API на чистой стандартной библиотеке Python: long polling, блокирующее ожидание, Basic auth.</div>
+          <div class="proj-tags"><span class="proj-tag">Python stdlib</span><span class="proj-tag">HTTP API</span></div>
+        </a>
+        <a class="glass proj" href="https://github.com/Ai-vey/VacancyAggregator" target="_blank" rel="noopener">
+          <div class="proj-top"><span class="proj-name">VacancyAggregator</span><span class="proj-arrow">↗</span></div>
+          <div class="proj-desc" data-i18n="p4">Агрегатор вакансий: 4 источника, дедупликация, фильтры по навыкам/зарплате и уведомления в Telegram.</div>
+          <div class="proj-tags"><span class="proj-tag">Python</span><span class="proj-tag">ETL</span><span class="proj-tag">Bot API</span></div>
+        </a>
+      </div>
+    </section>
 
-        function updateLanguage() {
-            document.body.classList.add('lang-transition');
-            const texts = i18n[currentLang];
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (texts[key]) el.textContent = texts[key];
-            });
-            document.documentElement.lang = currentLang;
-            setTimeout(() => document.body.classList.remove('lang-transition'), 200);
-        }
+    <!-- CONTACTS -->
+    <section class="glass pad reveal">
+      <div class="sec-head"><h2 class="sec-title" data-i18n="contactTitle">Связаться</h2><span class="sec-sub" data-i18n="contactSub">отвечу в течение дня</span></div>
+      <div class="contacts">
+        <a class="contact" href="https://t.me/AiveyYay" target="_blank" rel="noopener">
+          <span class="contact-ico">✈️</span><span class="contact-txt"><span class="contact-lbl">Telegram</span><span class="contact-val">@AiveyYay</span></span>
+        </a>
+        <button class="contact btn-copy" data-copy="danil_rusin@bk.ru">
+          <span class="contact-ico">✉️</span><span class="contact-txt"><span class="contact-lbl">Email</span><span class="contact-val">danil_rusin@bk.ru</span></span>
+        </button>
+        <button class="contact btn-copy" data-copy="+79045227843">
+          <span class="contact-ico">📱</span><span class="contact-txt"><span class="contact-lbl">Phone</span><span class="contact-val">+7 (904) 522-78-43</span></span>
+        </button>
+      </div>
+    </section>
 
-        function copyToClipboard(text, btn) {
-            navigator.clipboard.writeText(text).then(() => {
-                const original = btn.innerHTML;
-                btn.classList.add('copied');
-                btn.innerHTML = `<span>✓</span><span>${i18n[currentLang].copied}</span>`;
-                setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = original; }, 2000);
-            });
-        }
+  </main>
+  <footer>© 2026 Даниил Русин · <span data-i18n="footer">Data / Backend Engineer · C# .NET, Python, PostgreSQL</span></footer>
+</div>
 
-        document.querySelectorAll('.section-header').forEach(header => {
-            header.addEventListener('click', () => {
-                const section = header.closest('.section');
-                const content = section.querySelector('.section-content');
-                const isExpanded = section.classList.contains('expanded');
-                section.classList.toggle('expanded');
-                header.setAttribute('aria-expanded', !isExpanded);
-                content.style.maxHeight = isExpanded ? '0' : content.scrollHeight + 'px';
-            });
-        });
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Фото">
+  <button class="lightbox-close" id="lbClose" aria-label="Закрыть">×</button>
+  <img src="Profile.jpg" alt="Русин Даниил">
+</div>
 
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightboxImg');
-        const avatarWrapper = document.getElementById('avatarWrapper');
-        const avatar = document.getElementById('avatar');
-        const lightboxClose = document.getElementById('lightboxClose');
+<script>
+const i18n = {
+  ru: {
+    brandTag:'Data / Backend', kicker:'Открыт к удалённым и гибридным проектам',
+    role:'Data / Backend Engineer',
+    bio:'3,5 года разработки: ETL-пайплайны, PostgreSQL, внутренние сервисы и инструменты на C# .NET и Python. Последние 2 года — инфраструктура данных для NLP/Entity Linking в НИИЦ.',
+    loc:'Новороссийск', format:'Удалённо / гибрид', salary:'от 150 000 ₽',
+    extra:'Самозанятость · медкнижка · права B',
+    tg:'Написать в Telegram', pdf:'PDF',
+    metricsTitle:'Ключевые метрики', metricsSub:'результаты в цифрах',
+    m1:'лет опыта', m2:'время подготовки данных', m3:'формирование отчётов', m4:'записей в веб-архиве',
+    skillsTitle:'Технологии', skillsSub:'подтверждённый стек',
+    s1:'Data / ETL', s2:'Backend & БД', s3:'Infra & Tools',
+    expTitle:'Опыт работы',
+    j1Role:'ML-инженер / техник-программист (Data / ETL)', j1Date:'Дек. 2024 — н.в. · 2 года',
+    j1a:'Автономный парсинг и многоэтапная фильтрация Wikidata (Python, C#/Blazor) для NLP / Entity Linking',
+    j1b:'ETL-пайплайны на Python вместо ручной подготовки в Excel: −85% времени подготовки, +65% обработки массивов',
+    j1c:'Схема PostgreSQL для сырых данных, признаков и метаданных ML-экспериментов',
+    j1d:'Автоматизация отчётов Data Quality: 12 часов → 1 час (>90%)',
+    j2Role:'Fullstack-разработчик (.NET Core + JavaScript)', j2Date:'Дек. 2023 — дек. 2024 · 1 год 1 мес.',
+    j2a:'Разработка и поддержка веб-архива на 100+ млн записей',
+    j2b:'Оптимизация SQL-запросов и индексов PostgreSQL → отклик ключевых эндпоинтов −40%',
+    j2c:'50+ устранённых production-багов, внедрение unit-тестирования, code review',
+    j3Role:'Fullstack-разработчик (стажёр)', j3Date:'Июль — дек. 2022 · 6 мес.',
+    j3a:'Участие в разработке веб-архива: backend .NET Core, frontend JavaScript, PostgreSQL, REST API',
+    eduRole:'Образование', eduOrg:'Курский государственный политехнический колледж',
+    edu1:'Программирование в компьютерных системах (информатика и вычислительная техника)',
+    projTitle:'Пет-проекты',
+    p1:'Управление Windows жестами: .NET 10 WPF ↔ Python/MediaPipe через WebSocket, One Euro Filter, гистерезис по времени, профили, kill-switch.',
+    p2:'Трей-оверлей мониторинга: Win32 P/Invoke, обход проблемы датчиков Ryzen, реальный FPS через PresentMon (ETW).',
+    p3:'Мост Telegram ↔ локальный OpenCode API на чистой стандартной библиотеке Python: long polling, блокирующее ожидание, Basic auth.',
+    p4:'Агрегатор вакансий: 4 источника, дедупликация, фильтры по навыкам/зарплате и уведомления в Telegram.',
+    contactTitle:'Связаться', contactSub:'отвечу в течение дня',
+    footer:'Data / Backend Engineer · C# .NET, Python, PostgreSQL', copied:'✓ Скопировано'
+  },
+  en: {
+    brandTag:'Data / Backend', kicker:'Open to remote and hybrid projects',
+    role:'Data / Backend Engineer',
+    bio:'3.5+ years: ETL pipelines, PostgreSQL, internal services and tools in C# .NET and Python. Last 2 years — data infrastructure for NLP/Entity Linking at NIIC.',
+    loc:'Novorossiysk', format:'Remote / hybrid', salary:'from 150,000 RUB',
+    extra:'Self-employed · medical book · driving licence B',
+    tg:'Message on Telegram', pdf:'PDF',
+    metricsTitle:'Key metrics', metricsSub:'measurable impact',
+    m1:'years of experience', m2:'data prep time cut', m3:'report generation', m4:'records in web archive',
+    skillsTitle:'Technologies', skillsSub:'confirmed stack',
+    s1:'Data / ETL', s2:'Backend & Databases', s3:'Infra & Tools',
+    expTitle:'Experience',
+    j1Role:'ML Engineer / Programmer (Data / ETL)', j1Date:'Dec 2024 — present · 2 years',
+    j1a:'Autonomous Wikidata parsing and multi-stage filtering (Python, C#/Blazor) for NLP / Entity Linking',
+    j1b:'Python ETL pipelines replacing manual Excel prep: −85% prep time, +65% array processing',
+    j1c:'PostgreSQL schema for raw data, features and ML experiment metadata',
+    j1d:'Data Quality reporting automated: 12 hours → 1 hour (>90%)',
+    j2Role:'Fullstack Developer (.NET Core + JavaScript)', j2Date:'Dec 2023 — Dec 2024 · 1 yr 1 mo',
+    j2a:'Development and maintenance of a web archive with 100M+ records',
+    j2b:'PostgreSQL query and index optimization → ~40% faster key endpoints',
+    j2c:'50+ production bugs fixed, unit testing introduced, code review',
+    j3Role:'Fullstack Developer (intern)', j3Date:'Jul — Dec 2022 · 6 months',
+    j3a:'Web archive development: .NET Core backend, JavaScript frontend, PostgreSQL, REST API',
+    eduRole:'Education', eduOrg:'Kursk State Polytechnic College',
+    edu1:'Computer Systems Programming (Informatics and Computer Engineering)',
+    projTitle:'Pet projects',
+    p1:'Windows gesture control: .NET 10 WPF ↔ Python/MediaPipe over WebSocket, One Euro Filter, time-based hysteresis, profiles, kill-switch.',
+    p2:'System monitor overlay: Win32 P/Invoke, Ryzen sensor workaround, real FPS via PresentMon (ETW).',
+    p3:'Telegram ↔ local OpenCode API bridge on Python stdlib only: long polling, blocking wait, Basic auth.',
+    p4:'Vacancy aggregator: 4 sources, deduplication, skill/salary filters and Telegram notifications.',
+    contactTitle:'Get in touch', contactSub:'I reply within a day',
+    footer:'Data / Backend Engineer · C# .NET, Python, PostgreSQL', copied:'✓ Copied'
+  }
+};
 
-        function openLightbox() {
-            lightbox.classList.add('active');
-            document.body.style.overflow = 'hidden';
-            if (avatar.src) lightboxImg.src = avatar.src;
-        }
-        function closeLightbox() {
-            lightbox.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-        avatarWrapper.addEventListener('click', openLightbox);
-        avatarWrapper.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(); }
-        });
-        lightboxClose.addEventListener('click', closeLightbox);
-        lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && lightbox.classList.contains('active')) closeLightbox();
-        });
-        let touchStartY = 0;
-        lightbox.addEventListener('touchstart', e => { touchStartY = e.changedTouches[0].screenY; }, { passive: true });
-        lightbox.addEventListener('touchend', e => {
-            if (Math.abs(touchStartY - e.changedTouches[0].screenY) > 100) closeLightbox();
-        }, { passive: true });
-    </script>
+const root = document.documentElement;
+let lang = 'ru';
+
+// Theme
+const savedTheme = localStorage.getItem('visit-theme');
+if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+function syncThemeColor() {
+  document.getElementById('theme-color').content = root.dataset.theme === 'light' ? '#eef2ff' : '#070b18';
+}
+syncThemeColor();
+document.getElementById('themeBtn').addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('visit-theme', root.dataset.theme);
+  syncThemeColor();
+});
+
+// Language
+function applyLang() {
+  const d = i18n[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (d[key]) el.textContent = d[key];
+  });
+}
+applyLang();
+document.getElementById('langBtn').addEventListener('click', () => { lang = lang === 'ru' ? 'en' : 'ru'; applyLang(); });
+
+// Scroll reveal
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Copy to clipboard
+document.querySelectorAll('.btn-copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.dataset.copy;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      document.execCommand('copy'); t.remove();
+    }
+    const label = btn.querySelector('.btn-icon') ? btn : btn.querySelector('.contact-val');
+    const original = label.innerHTML;
+    label.textContent = i18n[lang].copied;
+    label.classList.add('copied');
+    setTimeout(() => { label.innerHTML = original; label.classList.remove('copied'); }, 1700);
+  });
+});
+
+// Print
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+// Lightbox
+const lb = document.getElementById('lightbox');
+function openLb() { lb.classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+const av = document.getElementById('avatarBtn');
+av.addEventListener('click', openLb);
+av.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(); } });
+document.getElementById('lbClose').addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+</script>
 </body>
 </html>
