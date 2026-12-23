@@ -134,15 +134,16 @@ img { display: block; max-width: 100%; }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
   font-weight: 700; font-size: .92rem; letter-spacing: .01em;
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0; white-space: nowrap; padding: 4px 0 4px 8px; margin-left: -8px;
 }
+.brand > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .brand-dot {
   width: 10px; height: 10px; flex: none; border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 0 0 4px var(--chip), 0 0 18px var(--accent);
+  box-shadow: 0 0 0 3px var(--chip), 0 0 12px var(--accent);
   animation: pulse 2.8s ease-in-out infinite;
 }
-@keyframes pulse { 50% { box-shadow: 0 0 0 7px var(--chip), 0 0 26px var(--accent); } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px var(--chip), 0 0 18px var(--accent); } }
 .controls { display: flex; gap: 8px; flex: none; }
 .icon-btn {
   width: 40px; height: 40px; display: grid; place-items: center;
